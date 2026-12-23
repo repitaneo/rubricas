@@ -1,7 +1,8 @@
 import { useEffect, useState } from 'react'
 import { api } from './api.ts'
 import type { Acciones } from './App.tsx'
-import { hoja, pie } from './hoja.ts'
+import { pdfRellenable } from './formulario.ts'
+import { pie } from './hoja.ts'
 import { limpiarCodigo, migrarCorreccion, nota, notaApartado, nuevaCorreccion, numero, revisarCodigo, sinMarcar, totalRubrica, type Correccion, type Rubrica } from './modelo.ts'
 
 const recordado = () => { try { return localStorage.getItem('corrector') ?? '' } catch { return '' } }
@@ -40,7 +41,8 @@ export function Corregir({ rubrica: r, acciones: x, fijar }: { rubrica: Rubrica;
       <button className="btn" onClick={() => x.ir({ en: 'editor', id: r.id })}>{r.local.recibida ? 'Ver rúbrica' : 'Editar rúbrica'}</button>
       <button className="btn" onClick={() => x.exportarPdf(r)}>PDF en blanco</button>
       <button className="btn" disabled={!guardada} onClick={() => x.intentar(async () => {
-        const n = await api.exportarPdf(`${c.rubrica.nombre} - ${c.codigo || 'sin código'}`, hoja(c.rubrica, c), pie(c.rubrica))
+        const { html, plan } = pdfRellenable(c.rubrica, c)
+        const n = await api.exportarPdf(c.codigo || `${c.rubrica.nombre} - sin código`, html, pie(c.rubrica), plan)
         if (n) x.avisar(`PDF guardado como «${n}».`)
       })}>PDF de esta corrección</button>
     </header>

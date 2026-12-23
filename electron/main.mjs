@@ -4,6 +4,7 @@ import os from 'node:os'
 import path from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { crearAlmacen } from './almacen.mjs'
+import { hacerRellenable } from './rellenable.mjs'
 
 const aqui = path.dirname(fileURLToPath(import.meta.url))
 const almacen = crearAlmacen(path.join(app.getPath('userData'), 'datos'))
@@ -104,7 +105,8 @@ op('abrirArchivo', async () => {
   const r = await dialog.showOpenDialog(ventana, { properties: ['openFile'], filters: [{ name: 'Rúbrica', extensions: ['rubrica', 'json'] }] })
   return r.canceled ? null : leerRubrica(r.filePaths[0])
 })
-op('exportarPdf', async (nombre, html, pie) => {
+// Con `plan`, el PDF sale rellenable en Adobe (ver src/formulario.ts).
+op('exportarPdf', async (nombre, html, pie, plan) => {
   const ruta = await guardarComo(nombre, 'pdf', 'PDF')
   if (!ruta) return null
   const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'rubricas-'))
@@ -118,7 +120,7 @@ op('exportarPdf', async (nombre, html, pie) => {
       footerTemplate: `<div style="width:100%;padding:0 15mm;font:8pt Arial,sans-serif;color:#444;display:flex;justify-content:space-between"><span>${pie}</span><span>Página <span class="pageNumber"></span> de <span class="totalPages"></span></span></div>`,
       margins: { top: 0.55, bottom: 0.7, left: 0.59, right: 0.59 }, // pulgadas
     })
-    fs.writeFileSync(ruta, pdf)
+    fs.writeFileSync(ruta, plan ? await hacerRellenable(pdf, plan) : pdf)
   } finally {
     oculta.destroy()
     fs.rmSync(dir, { recursive: true, force: true })

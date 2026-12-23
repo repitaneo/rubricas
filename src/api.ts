@@ -1,3 +1,4 @@
+import type { PlanFormulario } from './formulario.ts'
 import type { Apartado, Correccion, Rubrica } from './modelo.ts'
 
 export interface Leidos<T> { datos: T[]; danados: string[] }
@@ -16,7 +17,8 @@ export interface Api {
   /** Los tres devuelven null si la persona cancela. */
   exportarArchivo(nombre: string, texto: string): Promise<string | null>
   abrirArchivo(): Promise<{ nombre: string; texto: string } | null>
-  exportarPdf(nombre: string, html: string, pie: string): Promise<string | null>
+  /** Con `plan`, el PDF sale rellenable y suma solo en Adobe Reader. */
+  exportarPdf(nombre: string, html: string, pie: string, plan?: PlanFormulario): Promise<string | null>
 }
 
 /** Sustituto en memoria para ver las pantallas en un navegador con `npm run web`. No guarda nada al cerrar. */

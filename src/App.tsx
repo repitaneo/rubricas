@@ -3,7 +3,8 @@ import { api } from './api.ts'
 import { Biblioteca } from './Biblioteca.tsx'
 import { Corregir } from './Corregir.tsx'
 import { Editor } from './Editor.tsx'
-import { hoja, pie } from './hoja.ts'
+import { pdfRellenable } from './formulario.ts'
+import { pie } from './hoja.ts'
 import { copiarApartado, copiarRubrica, importar, leerArchivo, migrarApartado, migrarRubrica, paraArchivo, publicar, revisar, type Apartado, type Rubrica } from './modelo.ts'
 import { Confirmar, type Pregunta } from './ui.tsx'
 
@@ -106,7 +107,8 @@ export function App() {
       if (n) { fijar(r); avisar(`Guardada como «${n}». Ya puedes enviarla.`) }
     }) },
     exportarPdf: (r) => { if (valida(r)) intentar(async () => {
-      const n = await api.exportarPdf(r.nombre, hoja(r), pie(r))
+      const { html, plan } = pdfRellenable(r)
+      const n = await api.exportarPdf(r.nombre, html, pie(r), plan)
       if (n) { fijar(r); avisar(`PDF guardado como «${n}».`) }
     }) },
     corregir: (r) => { if (valida(r)) setVista({ en: 'corregir', id: r.id }) },
