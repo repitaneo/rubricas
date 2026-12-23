@@ -13,17 +13,35 @@ npm start
 
 La primera vez tarda más, porque descarga Electron.
 
-## Crear la app instalable
+## Descargar la app
+
+La última versión está en [Releases](https://github.com/repitaneo/rubricas/releases/latest):
+
+- **Windows:** `Rubricas-X.Y.Z-Setup.exe`
+- **Mac con Intel:** `Rubricas-X.Y.Z-x64.dmg`
+- **Mac con chip Apple (M1, M2…):** `Rubricas-X.Y.Z-arm64.dmg`
+
+La app no está firmada. La primera vez, el Mac la bloquea y hay que autorizarla en Ajustes del Sistema > Privacidad y seguridad. En Windows aparece el aviso de SmartScreen: «Más información» > «Ejecutar de todas formas».
+
+## Actualizaciones
+
+Al arrancar, la app mira si hay una versión más nueva en Releases:
+
+- **Windows:** la descarga sola y la instala al cerrar la app, o al momento si se elige «Reiniciar ahora».
+- **Mac:** avisa y abre la descarga del `.dmg` de ese Mac. Se instala arrastrándola a Aplicaciones, como la primera vez. Apple solo deja que una app se reemplace sola si está firmada con una cuenta de desarrollador de pago.
+
+Sin conexión no pasa nada: se vuelve a mirar en el siguiente arranque. Las rúbricas y correcciones se conservan al actualizar.
+
+## Publicar una versión
 
 ```
-npm run mac
+npm version minor     # o patch para arreglos pequeños; crea el commit y la etiqueta vX.Y.Z
+git push --follow-tags
 ```
 
-En la carpeta `instalador` aparecen dos archivos `.dmg`: el que lleva `arm64` es para Mac con chip Apple, y el otro para Mac con Intel.
+Al recibir la etiqueta, GitHub Actions (`.github/workflows/publicar.yml`) pasa las pruebas, genera el instalador de Windows en Windows y los de Mac en Mac, y crea la Release con los commits desde la versión anterior como notas. Tarda unos 10 minutos y se puede seguir en la pestaña Actions del repositorio.
 
-La app no está firmada con una cuenta de desarrollador de Apple. En otro Mac, el sistema la bloqueará la primera vez y habrá que autorizarla en Ajustes del Sistema > Privacidad y seguridad.
-
-`npm run windows` está preparado para la versión de Windows, pero todavía no se ha probado.
+Para probar un instalador sin publicarlo: `npm run mac` o `npm run windows`. Aparece en la carpeta `instalador`.
 
 ## El PDF rellenable
 
@@ -69,6 +87,8 @@ Los archivos `.rubrica` que se envían a otras personas llevan solo la estructur
 | `src/hoja.ts` | La hoja A4, para la vista previa y el PDF |
 | `src/formulario.ts`, `src/campos.ts` | Los campos del PDF rellenable y su JavaScript de Adobe |
 | `electron/rellenable.mjs` | Pone los campos en el PDF impreso. La hoja marca cada campo con un enlace y Chromium guarda su posición al imprimir; este archivo cambia cada enlace por su campo |
+| `electron/actualizaciones.mjs`, `electron/versiones.mjs` | Comprobación de versiones nuevas al arrancar |
+| `.github/workflows/publicar.yml` | Genera y publica cada versión |
 | `adobe/rubricas.js` | Script opcional para Adobe, para que Guardar proponga el nombre |
 | `src/Biblioteca.tsx`, `src/Editor.tsx`, `src/Corregir.tsx` | Las tres pantallas |
 | `electron/main.mjs` | Ventana, archivos y PDF |

@@ -1,0 +1,78 @@
+# Publica una versión al subir una etiqueta vX.Y.Z (ver «Publicar una versión» en el README).
+# Genera el instalador de cada sistema en su propia máquina y los sube juntos a una Release.
+# La app instalada consulta la última Release para saber si hay versión nueva.
+name: Publicar versión
+
+on:
+  push:
+    tags: ['v*.*.*']
+
+permissions:
+  contents: write
+
+jobs:
+  generar:
+    strategy:
+      matrix:
+        include:
+          - sistema: macos-latest
+            orden: --mac
+            archivos: |
+              instalador/*.dmg
+          - sistema: windows-latest
+            orden: --win
+            # latest.yml y el blockmap los usa el actualizador de Windows.
+            archivos: |
+              instalador/*.exe
+              instalador/*.exe.blockmap
+              instalador/latest.yml
+    runs-on: ${{ matrix.sistema }}
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 24
+          cache: npm
+      - name: La etiqueta coincide con la versión de package.json
+        shell: bash
+        run: test "v$(node -p "require('./package.json').version")" = "${GITHUB_REF_NAME}"
+      - run: npm ci
+      - run: npm test
+      - run: npm run build
+      # Se publica en el último paso, con los dos sistemas a la vez.
+      - run: npx electron-builder ${{ matrix.orden }} --publish never
+      - uses: actions/upload-artifact@v5
+        with:
+          name: ${{ matrix.sistema }}
+          path: ${{ matrix.archivos }}
+          if-no-files-found: error
+
+  publicar:
+    needs: generar
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          fetch-depth: 0
+      - uses: actions/download-artifact@v5
+        with:
+          path: descargas
+          merge-multiple: true
+      - name: Notas con los commits desde la versión anterior
+        run: |
+          anterior=$(git describe --tags --abbrev=0 "${GITHUB_REF_NAME}^" 2>/dev/null || true)
+          {
+            echo "## Novedades"
+            git log --format='- %s' ${anterior:+$anterior..}"${GITHUB_REF_NAME}" --no-merges
+            echo
+            echo "## Descargas"
+            echo "- **Windows:** \`Rubricas-*-Setup.exe\`"
+            echo "- **Mac con Intel:** \`Rubricas-*-x64.dmg\`"
+            echo "- **Mac con chip Apple (M1, M2…):** \`Rubricas-*-arm64.dmg\`"
+            echo
+            echo "La app no está firmada: la primera vez hay que autorizarla (en Mac, Ajustes del Sistema > Privacidad y seguridad; en Windows, «Más información» > «Ejecutar de todas formas»)."
+          } > notas.md
+      - name: Crear la Release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh release create "${GITHUB_REF_NAME}" descargas/* --title "Rúbricas ${GITHUB_REF_NAME#v}" --notes-file notas.md

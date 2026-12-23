@@ -12,14 +12,19 @@
     "build": "tsc --noEmit && vite build",
     "start": "vite build && electron .",
     "test": "node --test test/*.test.*",
-    "mac": "npm run build && electron-builder --mac",
-    "windows": "npm run build && electron-builder --win"
+    "mac": "npm run build && electron-builder --mac --publish never",
+    "windows": "npm run build && electron-builder --win --publish never"
   },
   "build": {
     "appId": "es.rubricas.app",
     "productName": "Rubricas",
     "directories": {
       "output": "instalador"
+    },
+    "publish": {
+      "provider": "github",
+      "owner": "repitaneo",
+      "repo": "rubricas"
     },
     "files": [
       "dist/**",
@@ -50,7 +55,8 @@
       "extendInfo": {
         "CFBundleDevelopmentRegion": "es",
         "CFBundleDisplayName": "Rúbricas"
-      }
+      },
+      "artifactName": "Rubricas-${version}-${arch}.${ext}"
     },
     "win": {
       "target": [
@@ -59,10 +65,12 @@
     },
     "nsis": {
       "shortcutName": "Rúbricas",
-      "uninstallDisplayName": "Rúbricas"
+      "uninstallDisplayName": "Rúbricas",
+      "artifactName": "Rubricas-${version}-Setup.${ext}"
     }
   },
   "dependencies": {
+    "electron-updater": "^6.8.11",
     "pdf-lib": "^1.17.1",
     "react": "^19.3.1",
     "react-dom": "^19.3.1"
@@ -79,5 +87,9 @@
   },
   "engines": {
     "node": ">=22.12"
+  },
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/repitaneo/rubricas.git"
   }
 }

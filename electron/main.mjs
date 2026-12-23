@@ -3,6 +3,7 @@ import fs from 'node:fs'
 import os from 'node:os'
 import path from 'node:path'
 import { fileURLToPath } from 'node:url'
+import { comprobarActualizaciones } from './actualizaciones.mjs'
 import { crearAlmacen } from './almacen.mjs'
 import { hacerRellenable } from './rellenable.mjs'
 
@@ -68,6 +69,7 @@ app.whenReady().then(() => {
   if (ruta) pendientes.push(ruta)
   crearVentana()
   app.on('activate', () => { if (!ventana) crearVentana() })
+  comprobarActualizaciones(() => ventana)
 })
 app.on('window-all-closed', () => { if (process.platform !== 'darwin') app.quit() })
 
