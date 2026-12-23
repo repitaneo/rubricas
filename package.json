@@ -1,7 +1,7 @@
 {
   "name": "rubricas",
   "productName": "Rúbricas",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "description": "Crear rúbricas de corrección, exportarlas a PDF y corregir exámenes",
   "author": "Rúbricas",
   "private": true,
