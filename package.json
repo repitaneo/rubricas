@@ -1,0 +1,82 @@
+{
+  "name": "rubricas",
+  "productName": "Rúbricas",
+  "version": "0.1.0",
+  "description": "Crear rúbricas de corrección, exportarlas a PDF y corregir exámenes",
+  "author": "Rúbricas",
+  "private": true,
+  "type": "module",
+  "main": "electron/main.mjs",
+  "scripts": {
+    "web": "vite",
+    "build": "tsc --noEmit && vite build",
+    "start": "vite build && electron .",
+    "test": "node --test test/*.test.*",
+    "mac": "npm run build && electron-builder --mac",
+    "windows": "npm run build && electron-builder --win"
+  },
+  "build": {
+    "appId": "es.rubricas.app",
+    "productName": "Rubricas",
+    "directories": {
+      "output": "instalador"
+    },
+    "files": [
+      "dist/**",
+      "electron/**",
+      "package.json"
+    ],
+    "fileAssociations": [
+      {
+        "ext": "rubrica",
+        "name": "Rúbrica de corrección",
+        "role": "Editor",
+        "mimeType": "application/json"
+      }
+    ],
+    "mac": {
+      "category": "public.app-category.education",
+      "target": [
+        {
+          "target": "dmg",
+          "arch": [
+            "x64",
+            "arm64"
+          ]
+        }
+      ],
+      "identity": "-",
+      "hardenedRuntime": false,
+      "extendInfo": {
+        "CFBundleDevelopmentRegion": "es",
+        "CFBundleDisplayName": "Rúbricas"
+      }
+    },
+    "win": {
+      "target": [
+        "nsis"
+      ]
+    },
+    "nsis": {
+      "shortcutName": "Rúbricas",
+      "uninstallDisplayName": "Rúbricas"
+    }
+  },
+  "dependencies": {
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1"
+  },
+  "devDependencies": {
+    "@types/node": "^26.6.12",
+    "@types/react": "^19.3.4",
+    "@types/react-dom": "^19.3.0",
+    "@vitejs/plugin-react": "^6.3.1",
+    "electron": "^45.8.2",
+    "electron-builder": "^26.18.0",
+    "typescript": "^7.1.2",
+    "vite": "^8.4.5"
+  },
+  "engines": {
+    "node": ">=22.12"
+  }
+}
